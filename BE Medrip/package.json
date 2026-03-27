@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@hapi/joi": "^17.1.1",
+    "bcryptjs": "^3.0.3",
+    "body-parse": "^0.1.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.3.3",
+    "nodemon": "^3.1.14",
+    "devStart": "nodemon app.js"
+  }
+}

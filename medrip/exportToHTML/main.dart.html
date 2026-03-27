@@ -1,0 +1,760 @@
+<html>
+<head>
+<title>main.dart</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #bcbec4;}
+.s1 { color: #6aab73;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #cf8e6d;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+main.dart</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">'package:flutter/material.dart'</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">'dart:async'</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">'dart:convert'</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">'package:http/http.dart' </span><span class="s0">as http</span><span class="s2">;</span>
+
+<span class="s3">// THAY ĐỔI ĐƯỜNG DẪN NÀY THÀNH ĐỊA CHỈ API CỦA BẠN (Ví dụ: IP của máy chủ hoặc localhost)</span>
+<span class="s4">const </span><span class="s0">String apiUrl </span><span class="s2">= </span><span class="s1">'http://192.168.1.100/medidrip_api'</span><span class="s2">;</span>
+
+<span class="s4">void </span><span class="s0">main</span><span class="s2">() {</span>
+  <span class="s0">runApp</span><span class="s2">(</span><span class="s4">const </span><span class="s0">MediDripApp</span><span class="s2">());</span>
+<span class="s2">}</span>
+
+<span class="s4">class </span><span class="s0">MediDripApp </span><span class="s4">extends </span><span class="s0">StatelessWidget </span><span class="s2">{</span>
+  <span class="s4">const </span><span class="s0">MediDripApp</span><span class="s2">({</span><span class="s4">super</span><span class="s2">.</span><span class="s0">key</span><span class="s2">});</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">Widget build</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">MaterialApp</span><span class="s2">(</span>
+      <span class="s0">title</span><span class="s2">: </span><span class="s1">'MediDrip'</span><span class="s2">,</span>
+      <span class="s0">debugShowCheckedModeBanner</span><span class="s2">: </span><span class="s4">false</span><span class="s2">,</span>
+      <span class="s0">theme</span><span class="s2">: </span><span class="s0">ThemeData</span><span class="s2">(</span>
+        <span class="s0">colorScheme</span><span class="s2">: </span><span class="s0">ColorScheme</span><span class="s2">.</span><span class="s0">fromSeed</span><span class="s2">(</span><span class="s0">seedColor</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Color</span><span class="s2">(</span><span class="s5">0xFF009688</span><span class="s2">)),</span>
+        <span class="s0">useMaterial3</span><span class="s2">: </span><span class="s4">true</span><span class="s2">,</span>
+        <span class="s0">fontFamily</span><span class="s2">: </span><span class="s1">'Roboto'</span><span class="s2">,</span>
+      <span class="s2">),</span>
+      <span class="s0">home</span><span class="s2">: </span><span class="s4">const </span><span class="s0">SplashPage</span><span class="s2">(),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+<span class="s2">}</span>
+
+<span class="s3">// ==========================================</span>
+<span class="s3">// MÀN HÌNH CHỜ (SPLASH PAGE)</span>
+<span class="s3">// ==========================================</span>
+<span class="s4">class </span><span class="s0">SplashPage </span><span class="s4">extends </span><span class="s0">StatefulWidget </span><span class="s2">{</span>
+  <span class="s4">const </span><span class="s0">SplashPage</span><span class="s2">({</span><span class="s4">super</span><span class="s2">.</span><span class="s0">key</span><span class="s2">});</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">State</span><span class="s2">&lt;</span><span class="s0">SplashPage</span><span class="s2">&gt; </span><span class="s0">createState</span><span class="s2">() =&gt; </span><span class="s0">_SplashPageState</span><span class="s2">();</span>
+<span class="s2">}</span>
+
+<span class="s4">class </span><span class="s0">_SplashPageState </span><span class="s4">extends </span><span class="s0">State</span><span class="s2">&lt;</span><span class="s0">SplashPage</span><span class="s2">&gt; {</span>
+  <span class="s0">@override</span>
+  <span class="s4">void </span><span class="s0">initState</span><span class="s2">() {</span>
+    <span class="s4">super</span><span class="s2">.</span><span class="s0">initState</span><span class="s2">();</span>
+    <span class="s0">Future</span><span class="s2">.</span><span class="s0">delayed</span><span class="s2">(</span><span class="s4">const </span><span class="s0">Duration</span><span class="s2">(</span><span class="s0">seconds</span><span class="s2">: </span><span class="s5">5</span><span class="s2">), () {</span>
+      <span class="s4">if </span><span class="s2">(</span><span class="s0">mounted</span><span class="s2">) {</span>
+        <span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pushReplacement</span><span class="s2">(</span>
+          <span class="s0">context</span><span class="s2">,</span>
+          <span class="s0">MaterialPageRoute</span><span class="s2">(</span><span class="s0">builder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">) =&gt; </span><span class="s4">const </span><span class="s0">LoginPage</span><span class="s2">()),</span>
+        <span class="s2">);</span>
+      <span class="s2">}</span>
+    <span class="s2">});</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">Widget build</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">Scaffold</span><span class="s2">(</span>
+      <span class="s0">body</span><span class="s2">: </span><span class="s0">Container</span><span class="s2">(</span>
+        <span class="s0">decoration</span><span class="s2">: </span><span class="s0">BoxDecoration</span><span class="s2">(</span>
+          <span class="s0">gradient</span><span class="s2">: </span><span class="s0">LinearGradient</span><span class="s2">(</span><span class="s0">begin</span><span class="s2">: </span><span class="s0">Alignment</span><span class="s2">.</span><span class="s0">topLeft</span><span class="s2">, </span><span class="s0">end</span><span class="s2">: </span><span class="s0">Alignment</span><span class="s2">.</span><span class="s0">bottomRight</span><span class="s2">, </span><span class="s0">colors</span><span class="s2">: [</span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade50</span><span class="s2">, </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">]),</span>
+        <span class="s2">),</span>
+        <span class="s0">child</span><span class="s2">: </span><span class="s0">Center</span><span class="s2">(</span>
+          <span class="s0">child</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+            <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">symmetric</span><span class="s2">(</span><span class="s0">horizontal</span><span class="s2">: </span><span class="s5">24.0</span><span class="s2">),</span>
+            <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+              <span class="s0">mainAxisAlignment</span><span class="s2">: </span><span class="s0">MainAxisAlignment</span><span class="s2">.</span><span class="s0">center</span><span class="s2">,</span>
+              <span class="s0">children</span><span class="s2">: [</span>
+                <span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">health_and_safety</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">80</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade600</span><span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">20</span><span class="s2">),</span>
+                <span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hệ thống\ngiám sát dịch truyền'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">38</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">w900</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade800</span><span class="s2">, </span><span class="s0">height</span><span class="s2">: </span><span class="s5">1.2</span><span class="s2">), </span><span class="s0">textAlign</span><span class="s2">: </span><span class="s0">TextAlign</span><span class="s2">.</span><span class="s0">center</span><span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">40</span><span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">CircularProgressIndicator</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">),</span>
+              <span class="s2">],</span>
+            <span class="s2">),</span>
+          <span class="s2">),</span>
+        <span class="s2">),</span>
+      <span class="s2">),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+<span class="s2">}</span>
+
+<span class="s3">// ==========================================</span>
+<span class="s3">// PAGE 1: MÀN HÌNH ĐĂNG NHẬP</span>
+<span class="s3">// ==========================================</span>
+<span class="s4">class </span><span class="s0">LoginPage </span><span class="s4">extends </span><span class="s0">StatefulWidget </span><span class="s2">{</span>
+  <span class="s4">const </span><span class="s0">LoginPage</span><span class="s2">({</span><span class="s4">super</span><span class="s2">.</span><span class="s0">key</span><span class="s2">});</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">State</span><span class="s2">&lt;</span><span class="s0">LoginPage</span><span class="s2">&gt; </span><span class="s0">createState</span><span class="s2">() =&gt; </span><span class="s0">_LoginPageState</span><span class="s2">();</span>
+<span class="s2">}</span>
+
+<span class="s4">class </span><span class="s0">_LoginPageState </span><span class="s4">extends </span><span class="s0">State</span><span class="s2">&lt;</span><span class="s0">LoginPage</span><span class="s2">&gt; {</span>
+  <span class="s4">final </span><span class="s0">TextEditingController _idController </span><span class="s2">= </span><span class="s0">TextEditingController</span><span class="s2">();</span>
+  <span class="s4">final </span><span class="s0">TextEditingController _passwordController </span><span class="s2">= </span><span class="s0">TextEditingController</span><span class="s2">();</span>
+  <span class="s0">bool _hasError </span><span class="s2">= </span><span class="s4">false</span><span class="s2">;</span>
+
+  <span class="s4">void </span><span class="s0">_login</span><span class="s2">() {</span>
+    <span class="s0">String id </span><span class="s2">= </span><span class="s0">_idController</span><span class="s2">.</span><span class="s0">text</span><span class="s2">.</span><span class="s0">trim</span><span class="s2">().</span><span class="s0">toUpperCase</span><span class="s2">();</span>
+    <span class="s0">String password </span><span class="s2">= </span><span class="s0">_passwordController</span><span class="s2">.</span><span class="s0">text</span><span class="s2">.</span><span class="s0">trim</span><span class="s2">();</span>
+
+    <span class="s4">if </span><span class="s2">(</span><span class="s0">id </span><span class="s2">== </span><span class="s1">'NV123' </span><span class="s2">&amp;&amp; </span><span class="s0">password </span><span class="s2">== </span><span class="s1">'admin'</span><span class="s2">) {</span>
+      <span class="s0">setState</span><span class="s2">(() =&gt; </span><span class="s0">_hasError </span><span class="s2">= </span><span class="s4">false</span><span class="s2">);</span>
+      <span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pushReplacement</span><span class="s2">(</span>
+        <span class="s0">context</span><span class="s2">,</span>
+        <span class="s0">MaterialPageRoute</span><span class="s2">(</span><span class="s0">builder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">) =&gt; </span><span class="s4">const </span><span class="s0">MachineManagementPage</span><span class="s2">(</span><span class="s0">nurseName</span><span class="s2">: </span><span class="s1">'Nguyễn Đình Bách'</span><span class="s2">, </span><span class="s0">empId</span><span class="s2">: </span><span class="s1">'NV123'</span><span class="s2">)),</span>
+      <span class="s2">);</span>
+    <span class="s2">} </span><span class="s4">else </span><span class="s2">{</span>
+      <span class="s0">setState</span><span class="s2">(() =&gt; </span><span class="s0">_hasError </span><span class="s2">= </span><span class="s4">true</span><span class="s2">);</span>
+      <span class="s0">_idController</span><span class="s2">.</span><span class="s0">clear</span><span class="s2">();</span>
+      <span class="s0">_passwordController</span><span class="s2">.</span><span class="s0">clear</span><span class="s2">();</span>
+    <span class="s2">}</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s4">void </span><span class="s0">dispose</span><span class="s2">() {</span>
+    <span class="s0">_idController</span><span class="s2">.</span><span class="s0">dispose</span><span class="s2">();</span>
+    <span class="s0">_passwordController</span><span class="s2">.</span><span class="s0">dispose</span><span class="s2">();</span>
+    <span class="s4">super</span><span class="s2">.</span><span class="s0">dispose</span><span class="s2">();</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">Widget build</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">Scaffold</span><span class="s2">(</span>
+      <span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">.</span><span class="s0">shade100</span><span class="s2">,</span>
+      <span class="s0">body</span><span class="s2">: </span><span class="s0">Center</span><span class="s2">(</span>
+        <span class="s0">child</span><span class="s2">: </span><span class="s0">SingleChildScrollView</span><span class="s2">(</span>
+          <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">24.0</span><span class="s2">),</span>
+          <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+            <span class="s0">mainAxisAlignment</span><span class="s2">: </span><span class="s0">MainAxisAlignment</span><span class="s2">.</span><span class="s0">center</span><span class="s2">,</span>
+            <span class="s0">children</span><span class="s2">: [</span>
+              <span class="s0">CircleAvatar</span><span class="s2">(</span><span class="s0">radius</span><span class="s2">: </span><span class="s5">40</span><span class="s2">, </span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade100</span><span class="s2">, </span><span class="s0">child</span><span class="s2">: </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">local_hospital</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">40</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade800</span><span class="s2">)),</span>
+              <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">24</span><span class="s2">),</span>
+              <span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'ĐĂNG NHẬP'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">24</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">, </span><span class="s0">letterSpacing</span><span class="s2">: </span><span class="s5">1.5</span><span class="s2">)),</span>
+              <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">32</span><span class="s2">),</span>
+              <span class="s0">Card</span><span class="s2">(</span>
+                <span class="s0">elevation</span><span class="s2">: </span><span class="s5">4</span><span class="s2">,</span>
+                <span class="s0">shape</span><span class="s2">: </span><span class="s0">RoundedRectangleBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">16</span><span class="s2">)),</span>
+                <span class="s0">child</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+                  <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">24.0</span><span class="s2">),</span>
+                  <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+                    <span class="s0">children</span><span class="s2">: [</span>
+                      <span class="s0">TextField</span><span class="s2">(</span>
+                        <span class="s0">controller</span><span class="s2">: </span><span class="s0">_idController</span><span class="s2">,</span>
+                        <span class="s0">decoration</span><span class="s2">: </span><span class="s0">InputDecoration</span><span class="s2">(</span><span class="s0">labelText</span><span class="s2">: </span><span class="s1">'Mã số nhân viên y tế'</span><span class="s2">, </span><span class="s0">prefixIcon</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">badge</span><span class="s2">), </span><span class="s0">border</span><span class="s2">: </span><span class="s0">OutlineInputBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">12</span><span class="s2">))),</span>
+                      <span class="s2">),</span>
+                      <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">20</span><span class="s2">),</span>
+                      <span class="s0">TextField</span><span class="s2">(</span>
+                        <span class="s0">controller</span><span class="s2">: </span><span class="s0">_passwordController</span><span class="s2">,</span>
+                        <span class="s0">decoration</span><span class="s2">: </span><span class="s0">InputDecoration</span><span class="s2">(</span><span class="s0">labelText</span><span class="s2">: </span><span class="s1">'Mật khẩu'</span><span class="s2">, </span><span class="s0">prefixIcon</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">lock</span><span class="s2">), </span><span class="s0">border</span><span class="s2">: </span><span class="s0">OutlineInputBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">12</span><span class="s2">))),</span>
+                        <span class="s0">obscureText</span><span class="s2">: </span><span class="s4">true</span><span class="s2">,</span>
+                      <span class="s2">),</span>
+                      <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">16</span><span class="s2">),</span>
+                      <span class="s4">if </span><span class="s2">(</span><span class="s0">_hasError</span><span class="s2">)</span>
+                        <span class="s4">const </span><span class="s0">Padding</span><span class="s2">(</span><span class="s0">padding</span><span class="s2">: </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">only</span><span class="s2">(</span><span class="s0">bottom</span><span class="s2">: </span><span class="s5">12.0</span><span class="s2">), </span><span class="s0">child</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'không tìm thấy'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">, </span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">16</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">))),</span>
+                      <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">8</span><span class="s2">),</span>
+                      <span class="s0">SizedBox</span><span class="s2">(</span>
+                        <span class="s0">width</span><span class="s2">: </span><span class="s0">double</span><span class="s2">.</span><span class="s0">infinity</span><span class="s2">, </span><span class="s0">height</span><span class="s2">: </span><span class="s5">50</span><span class="s2">,</span>
+                        <span class="s0">child</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">(</span>
+                          <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">, </span><span class="s0">shape</span><span class="s2">: </span><span class="s0">RoundedRectangleBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">12</span><span class="s2">))),</span>
+                          <span class="s0">onPressed</span><span class="s2">: </span><span class="s0">_login</span><span class="s2">,</span>
+                          <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xác nhận'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                        <span class="s2">),</span>
+                      <span class="s2">),</span>
+                    <span class="s2">],</span>
+                  <span class="s2">),</span>
+                <span class="s2">),</span>
+              <span class="s2">),</span>
+            <span class="s2">],</span>
+          <span class="s2">),</span>
+        <span class="s2">),</span>
+      <span class="s2">),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+<span class="s2">}</span>
+
+<span class="s3">// ==========================================</span>
+<span class="s3">// CẤU TRÚC DỮ LIỆU MÁY TRUYỀN DỊCH</span>
+<span class="s3">// ==========================================</span>
+<span class="s4">class </span><span class="s0">MachineData </span><span class="s2">{</span>
+  <span class="s4">final </span><span class="s0">String id</span><span class="s2">;</span>
+  <span class="s4">final </span><span class="s0">int battery</span><span class="s2">;</span>
+  <span class="s4">final </span><span class="s0">bool isOnline</span><span class="s2">;</span>
+  <span class="s0">String</span><span class="s2">? </span><span class="s0">patientRecordId</span><span class="s2">;</span>
+  <span class="s0">double</span><span class="s2">? </span><span class="s0">remainingVolume</span><span class="s2">;</span>
+  <span class="s0">double</span><span class="s2">? </span><span class="s0">flowRate</span><span class="s2">;</span>
+
+  <span class="s0">MachineData</span><span class="s2">({</span>
+    <span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">id</span><span class="s2">,</span>
+    <span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">battery</span><span class="s2">,</span>
+    <span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">isOnline</span><span class="s2">,</span>
+    <span class="s4">this</span><span class="s2">.</span><span class="s0">patientRecordId</span><span class="s2">,</span>
+    <span class="s4">this</span><span class="s2">.</span><span class="s0">remainingVolume</span><span class="s2">,</span>
+    <span class="s4">this</span><span class="s2">.</span><span class="s0">flowRate</span><span class="s2">,</span>
+  <span class="s2">});</span>
+
+  <span class="s3">// Chuyển từ JSON (do API trả về) sang Object Dart</span>
+  <span class="s0">factory MachineData</span><span class="s2">.</span><span class="s0">fromJson</span><span class="s2">(</span><span class="s0">Map</span><span class="s2">&lt;</span><span class="s0">String</span><span class="s2">, </span><span class="s0">dynamic</span><span class="s2">&gt; </span><span class="s0">json</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">MachineData</span><span class="s2">(</span>
+      <span class="s0">id</span><span class="s2">: </span><span class="s0">json</span><span class="s2">[</span><span class="s1">'id'</span><span class="s2">].</span><span class="s0">toString</span><span class="s2">(),</span>
+      <span class="s0">battery</span><span class="s2">: </span><span class="s0">int</span><span class="s2">.</span><span class="s0">tryParse</span><span class="s2">(</span><span class="s0">json</span><span class="s2">[</span><span class="s1">'battery'</span><span class="s2">].</span><span class="s0">toString</span><span class="s2">()) ?? </span><span class="s5">0</span><span class="s2">,</span>
+      <span class="s0">isOnline</span><span class="s2">: </span><span class="s0">json</span><span class="s2">[</span><span class="s1">'isOnline'</span><span class="s2">] == </span><span class="s5">1 </span><span class="s2">|| </span><span class="s0">json</span><span class="s2">[</span><span class="s1">'isOnline'</span><span class="s2">] == </span><span class="s4">true </span><span class="s2">|| </span><span class="s0">json</span><span class="s2">[</span><span class="s1">'isOnline'</span><span class="s2">] == </span><span class="s1">'true'</span><span class="s2">,</span>
+      <span class="s0">patientRecordId</span><span class="s2">: </span><span class="s0">json</span><span class="s2">[</span><span class="s1">'patientRecordId'</span><span class="s2">],</span>
+      <span class="s0">remainingVolume</span><span class="s2">: </span><span class="s0">double</span><span class="s2">.</span><span class="s0">tryParse</span><span class="s2">(</span><span class="s0">json</span><span class="s2">[</span><span class="s1">'remainingVolume'</span><span class="s2">].</span><span class="s0">toString</span><span class="s2">()) ?? </span><span class="s5">0.0</span><span class="s2">,</span>
+      <span class="s0">flowRate</span><span class="s2">: </span><span class="s0">double</span><span class="s2">.</span><span class="s0">tryParse</span><span class="s2">(</span><span class="s0">json</span><span class="s2">[</span><span class="s1">'flowRate'</span><span class="s2">].</span><span class="s0">toString</span><span class="s2">()) ?? </span><span class="s5">0.0</span><span class="s2">,</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s3">// Đóng gói Object Dart thành JSON để gửi lên API</span>
+  <span class="s0">Map</span><span class="s2">&lt;</span><span class="s0">String</span><span class="s2">, </span><span class="s0">dynamic</span><span class="s2">&gt; </span><span class="s0">toJson</span><span class="s2">() {</span>
+    <span class="s4">return </span><span class="s2">{</span>
+      <span class="s1">'id'</span><span class="s2">: </span><span class="s0">id</span><span class="s2">,</span>
+      <span class="s1">'battery'</span><span class="s2">: </span><span class="s0">battery</span><span class="s2">,</span>
+      <span class="s1">'isOnline'</span><span class="s2">: </span><span class="s0">isOnline </span><span class="s2">? </span><span class="s5">1 </span><span class="s2">: </span><span class="s5">0</span><span class="s2">,</span>
+      <span class="s1">'patientRecordId'</span><span class="s2">: </span><span class="s0">patientRecordId</span><span class="s2">,</span>
+      <span class="s1">'remainingVolume'</span><span class="s2">: </span><span class="s0">remainingVolume</span><span class="s2">,</span>
+      <span class="s1">'flowRate'</span><span class="s2">: </span><span class="s0">flowRate</span><span class="s2">,</span>
+    <span class="s2">};</span>
+  <span class="s2">}</span>
+<span class="s2">}</span>
+
+<span class="s3">// ==========================================</span>
+<span class="s3">// PAGE 2: QUẢN LÝ THIẾT BỊ</span>
+<span class="s3">// ==========================================</span>
+<span class="s4">class </span><span class="s0">MachineManagementPage </span><span class="s4">extends </span><span class="s0">StatefulWidget </span><span class="s2">{</span>
+  <span class="s4">final </span><span class="s0">String nurseName</span><span class="s2">;</span>
+  <span class="s4">final </span><span class="s0">String empId</span><span class="s2">;</span>
+  <span class="s4">const </span><span class="s0">MachineManagementPage</span><span class="s2">({</span><span class="s4">super</span><span class="s2">.</span><span class="s0">key</span><span class="s2">, </span><span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">nurseName</span><span class="s2">, </span><span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">empId</span><span class="s2">});</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">State</span><span class="s2">&lt;</span><span class="s0">MachineManagementPage</span><span class="s2">&gt; </span><span class="s0">createState</span><span class="s2">() =&gt; </span><span class="s0">_MachineManagementPageState</span><span class="s2">();</span>
+<span class="s2">}</span>
+
+<span class="s4">class </span><span class="s0">_MachineManagementPageState </span><span class="s4">extends </span><span class="s0">State</span><span class="s2">&lt;</span><span class="s0">MachineManagementPage</span><span class="s2">&gt; {</span>
+  <span class="s0">List</span><span class="s2">&lt;</span><span class="s0">MachineData</span><span class="s2">&gt; </span><span class="s0">_machines </span><span class="s2">= [];</span>
+  <span class="s0">Timer</span><span class="s2">? </span><span class="s0">_pollingTimer</span><span class="s2">;</span>
+  <span class="s0">bool _isLoading </span><span class="s2">= </span><span class="s4">true</span><span class="s2">;</span>
+
+  <span class="s0">@override</span>
+  <span class="s4">void </span><span class="s0">initState</span><span class="s2">() {</span>
+    <span class="s4">super</span><span class="s2">.</span><span class="s0">initState</span><span class="s2">();</span>
+    <span class="s0">_fetchMachines</span><span class="s2">();</span>
+    <span class="s3">// Tạo bộ đếm gọi API liên tục mỗi 3 giây để cập nhật dữ liệu mới nhất</span>
+    <span class="s0">_pollingTimer </span><span class="s2">= </span><span class="s0">Timer</span><span class="s2">.</span><span class="s0">periodic</span><span class="s2">(</span><span class="s4">const </span><span class="s0">Duration</span><span class="s2">(</span><span class="s0">seconds</span><span class="s2">: </span><span class="s5">3</span><span class="s2">), (</span><span class="s0">timer</span><span class="s2">) {</span>
+      <span class="s0">_fetchMachines</span><span class="s2">();</span>
+    <span class="s2">});</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s4">void </span><span class="s0">dispose</span><span class="s2">() {</span>
+    <span class="s0">_pollingTimer</span><span class="s2">?.</span><span class="s0">cancel</span><span class="s2">(); </span><span class="s3">// Tắt bộ đếm khi thoát khỏi màn hình</span>
+    <span class="s4">super</span><span class="s2">.</span><span class="s0">dispose</span><span class="s2">();</span>
+  <span class="s2">}</span>
+
+  <span class="s3">// HÀM GỌI API: Lấy danh sách máy</span>
+  <span class="s0">Future</span><span class="s2">&lt;</span><span class="s4">void</span><span class="s2">&gt; </span><span class="s0">_fetchMachines</span><span class="s2">() </span><span class="s0">async </span><span class="s2">{</span>
+    <span class="s4">try </span><span class="s2">{</span>
+      <span class="s4">final </span><span class="s0">response </span><span class="s2">= </span><span class="s0">await http</span><span class="s2">.</span><span class="s0">get</span><span class="s2">(</span><span class="s0">Uri</span><span class="s2">.</span><span class="s0">parse</span><span class="s2">(</span><span class="s1">'</span><span class="s2">$</span><span class="s0">apiUrl</span><span class="s1">/get_machines.php'</span><span class="s2">));</span>
+      <span class="s4">if </span><span class="s2">(</span><span class="s0">response</span><span class="s2">.</span><span class="s0">statusCode </span><span class="s2">== </span><span class="s5">200</span><span class="s2">) {</span>
+        <span class="s0">List</span><span class="s2">&lt;</span><span class="s0">dynamic</span><span class="s2">&gt; </span><span class="s0">jsonList </span><span class="s2">= </span><span class="s0">json</span><span class="s2">.</span><span class="s0">decode</span><span class="s2">(</span><span class="s0">response</span><span class="s2">.</span><span class="s0">body</span><span class="s2">);</span>
+        <span class="s4">if </span><span class="s2">(</span><span class="s0">mounted</span><span class="s2">) {</span>
+          <span class="s0">setState</span><span class="s2">(() {</span>
+            <span class="s0">_machines </span><span class="s2">= </span><span class="s0">jsonList</span><span class="s2">.</span><span class="s0">map</span><span class="s2">((</span><span class="s0">data</span><span class="s2">) =&gt; </span><span class="s0">MachineData</span><span class="s2">.</span><span class="s0">fromJson</span><span class="s2">(</span><span class="s0">data</span><span class="s2">)).</span><span class="s0">toList</span><span class="s2">();</span>
+            <span class="s0">_isLoading </span><span class="s2">= </span><span class="s4">false</span><span class="s2">;</span>
+          <span class="s2">});</span>
+        <span class="s2">}</span>
+      <span class="s2">}</span>
+    <span class="s2">} </span><span class="s4">catch </span><span class="s2">(</span><span class="s0">e</span><span class="s2">) {</span>
+      <span class="s0">debugPrint</span><span class="s2">(</span><span class="s1">&quot;Lỗi kết nối API lấy danh sách: </span><span class="s2">$</span><span class="s0">e</span><span class="s1">&quot;</span><span class="s2">);</span>
+      <span class="s4">if </span><span class="s2">(</span><span class="s0">mounted</span><span class="s2">) </span><span class="s0">setState</span><span class="s2">(() =&gt; </span><span class="s0">_isLoading </span><span class="s2">= </span><span class="s4">false</span><span class="s2">);</span>
+    <span class="s2">}</span>
+  <span class="s2">}</span>
+
+  <span class="s4">void </span><span class="s0">_showAddMachineDialog</span><span class="s2">() {</span>
+    <span class="s0">TextEditingController machineIdController </span><span class="s2">= </span><span class="s0">TextEditingController</span><span class="s2">();</span>
+    <span class="s0">bool hasAddError </span><span class="s2">= </span><span class="s4">false</span><span class="s2">;</span>
+
+    <span class="s0">showDialog</span><span class="s2">(</span>
+      <span class="s0">context</span><span class="s2">: </span><span class="s0">context</span><span class="s2">,</span>
+      <span class="s0">builder</span><span class="s2">: (</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+        <span class="s4">return </span><span class="s0">StatefulBuilder</span><span class="s2">(</span>
+            <span class="s0">builder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">, </span><span class="s0">setPopupState</span><span class="s2">) {</span>
+              <span class="s4">return </span><span class="s0">AlertDialog</span><span class="s2">(</span>
+                <span class="s0">title</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Thêm máy giám sát'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                <span class="s0">content</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+                  <span class="s0">mainAxisSize</span><span class="s2">: </span><span class="s0">MainAxisSize</span><span class="s2">.</span><span class="s0">min</span><span class="s2">,</span>
+                  <span class="s0">children</span><span class="s2">: [</span>
+                    <span class="s0">TextField</span><span class="s2">(</span><span class="s0">controller</span><span class="s2">: </span><span class="s0">machineIdController</span><span class="s2">, </span><span class="s0">decoration</span><span class="s2">: </span><span class="s4">const </span><span class="s0">InputDecoration</span><span class="s2">(</span><span class="s0">labelText</span><span class="s2">: </span><span class="s1">'Nhập ID máy (M01, M02)'</span><span class="s2">, </span><span class="s0">border</span><span class="s2">: </span><span class="s0">OutlineInputBorder</span><span class="s2">())),</span>
+                    <span class="s4">if </span><span class="s2">(</span><span class="s0">hasAddError</span><span class="s2">) </span><span class="s4">const </span><span class="s0">Padding</span><span class="s2">(</span><span class="s0">padding</span><span class="s2">: </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">only</span><span class="s2">(</span><span class="s0">top</span><span class="s2">: </span><span class="s5">8.0</span><span class="s2">), </span><span class="s0">child</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'ID không hợp lệ'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">))),</span>
+                  <span class="s2">],</span>
+                <span class="s2">),</span>
+                <span class="s0">actions</span><span class="s2">: [</span>
+                  <span class="s0">TextButton</span><span class="s2">(</span><span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">context</span><span class="s2">), </span><span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hủy'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">))),</span>
+                  <span class="s0">ElevatedButton</span><span class="s2">(</span>
+                    <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">),</span>
+                    <span class="s0">onPressed</span><span class="s2">: () </span><span class="s0">async </span><span class="s2">{</span>
+                      <span class="s0">String id </span><span class="s2">= </span><span class="s0">machineIdController</span><span class="s2">.</span><span class="s0">text</span><span class="s2">.</span><span class="s0">trim</span><span class="s2">().</span><span class="s0">toUpperCase</span><span class="s2">();</span>
+                      <span class="s4">if </span><span class="s2">(</span><span class="s0">id </span><span class="s2">== </span><span class="s1">'M01' </span><span class="s2">|| </span><span class="s0">id </span><span class="s2">== </span><span class="s1">'M02' </span><span class="s2">|| </span><span class="s0">id </span><span class="s2">== </span><span class="s1">'M03'</span><span class="s2">) {</span>
+                        <span class="s3">// HÀM GỌI API: Thêm máy mới</span>
+                        <span class="s4">try </span><span class="s2">{</span>
+                          <span class="s0">await http</span><span class="s2">.</span><span class="s0">post</span><span class="s2">(</span>
+                            <span class="s0">Uri</span><span class="s2">.</span><span class="s0">parse</span><span class="s2">(</span><span class="s1">'</span><span class="s2">$</span><span class="s0">apiUrl</span><span class="s1">/add_machine.php'</span><span class="s2">),</span>
+                            <span class="s0">headers</span><span class="s2">: {</span><span class="s1">&quot;Content-Type&quot;</span><span class="s2">: </span><span class="s1">&quot;application/json&quot;</span><span class="s2">},</span>
+                            <span class="s0">body</span><span class="s2">: </span><span class="s0">json</span><span class="s2">.</span><span class="s0">encode</span><span class="s2">({</span>
+                              <span class="s1">'id'</span><span class="s2">: </span><span class="s0">id</span><span class="s2">,</span>
+                              <span class="s1">'battery'</span><span class="s2">: </span><span class="s0">id </span><span class="s2">== </span><span class="s1">'M01' </span><span class="s2">? </span><span class="s5">85 </span><span class="s2">: </span><span class="s5">15</span><span class="s2">,</span>
+                              <span class="s1">'isOnline'</span><span class="s2">: </span><span class="s0">id </span><span class="s2">== </span><span class="s1">'M01' </span><span class="s2">? </span><span class="s5">1 </span><span class="s2">: </span><span class="s5">0</span><span class="s2">,</span>
+                            <span class="s2">}),</span>
+                          <span class="s2">);</span>
+                          <span class="s0">_fetchMachines</span><span class="s2">(); </span><span class="s3">// Gọi lại để cập nhật UI</span>
+                        <span class="s2">} </span><span class="s4">catch </span><span class="s2">(</span><span class="s0">e</span><span class="s2">) {</span>
+                          <span class="s0">debugPrint</span><span class="s2">(</span><span class="s1">&quot;Lỗi API thêm máy: </span><span class="s2">$</span><span class="s0">e</span><span class="s1">&quot;</span><span class="s2">);</span>
+                        <span class="s2">}</span>
+                        <span class="s4">if </span><span class="s2">(</span><span class="s0">mounted</span><span class="s2">) </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">context</span><span class="s2">);</span>
+                      <span class="s2">} </span><span class="s4">else </span><span class="s2">{</span>
+                        <span class="s0">setPopupState</span><span class="s2">(() =&gt; </span><span class="s0">hasAddError </span><span class="s2">= </span><span class="s4">true</span><span class="s2">);</span>
+                        <span class="s0">machineIdController</span><span class="s2">.</span><span class="s0">clear</span><span class="s2">();</span>
+                      <span class="s2">}</span>
+                    <span class="s2">},</span>
+                    <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xác nhận'</span><span class="s2">),</span>
+                  <span class="s2">),</span>
+                <span class="s2">],</span>
+              <span class="s2">);</span>
+            <span class="s2">}</span>
+        <span class="s2">);</span>
+      <span class="s2">},</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s4">void </span><span class="s0">_showDeleteConfirmation</span><span class="s2">(</span><span class="s0">MachineData machine</span><span class="s2">) {</span>
+    <span class="s0">showDialog</span><span class="s2">(</span>
+      <span class="s0">context</span><span class="s2">: </span><span class="s0">context</span><span class="s2">,</span>
+      <span class="s0">builder</span><span class="s2">: (</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+        <span class="s4">return </span><span class="s0">AlertDialog</span><span class="s2">(</span>
+          <span class="s0">title</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xóa máy'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+          <span class="s0">content</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xóa máy </span><span class="s2">${</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">id</span><span class="s2">} </span><span class="s1">khỏi danh sách quản lý?'</span><span class="s2">),</span>
+          <span class="s0">actions</span><span class="s2">: [</span>
+            <span class="s0">TextButton</span><span class="s2">(</span><span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">context</span><span class="s2">), </span><span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hủy bỏ'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">))),</span>
+            <span class="s0">ElevatedButton</span><span class="s2">(</span>
+              <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">),</span>
+              <span class="s0">onPressed</span><span class="s2">: () </span><span class="s0">async </span><span class="s2">{</span>
+                <span class="s3">// HÀM GỌI API: Xóa máy</span>
+                <span class="s4">try </span><span class="s2">{</span>
+                  <span class="s0">await http</span><span class="s2">.</span><span class="s0">post</span><span class="s2">(</span>
+                    <span class="s0">Uri</span><span class="s2">.</span><span class="s0">parse</span><span class="s2">(</span><span class="s1">'</span><span class="s2">$</span><span class="s0">apiUrl</span><span class="s1">/delete_machine.php'</span><span class="s2">),</span>
+                    <span class="s0">headers</span><span class="s2">: {</span><span class="s1">&quot;Content-Type&quot;</span><span class="s2">: </span><span class="s1">&quot;application/json&quot;</span><span class="s2">},</span>
+                    <span class="s0">body</span><span class="s2">: </span><span class="s0">json</span><span class="s2">.</span><span class="s0">encode</span><span class="s2">({</span><span class="s1">'id'</span><span class="s2">: </span><span class="s0">machine</span><span class="s2">.</span><span class="s0">id</span><span class="s2">}),</span>
+                  <span class="s2">);</span>
+                  <span class="s0">_fetchMachines</span><span class="s2">(); </span><span class="s3">// Cập nhật lại UI</span>
+                <span class="s2">} </span><span class="s4">catch </span><span class="s2">(</span><span class="s0">e</span><span class="s2">) {</span>
+                  <span class="s0">debugPrint</span><span class="s2">(</span><span class="s1">&quot;Lỗi API xóa máy: </span><span class="s2">$</span><span class="s0">e</span><span class="s1">&quot;</span><span class="s2">);</span>
+                <span class="s2">}</span>
+                <span class="s4">if </span><span class="s2">(</span><span class="s0">mounted</span><span class="s2">) </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">context</span><span class="s2">);</span>
+              <span class="s2">},</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Đồng ý'</span><span class="s2">),</span>
+            <span class="s2">),</span>
+          <span class="s2">],</span>
+        <span class="s2">);</span>
+      <span class="s2">},</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s0">Future</span><span class="s2">&lt;</span><span class="s4">void</span><span class="s2">&gt; </span><span class="s0">_navigateToMachineDetail</span><span class="s2">(</span><span class="s0">MachineData machine</span><span class="s2">) </span><span class="s0">async </span><span class="s2">{</span>
+    <span class="s0">await Navigator</span><span class="s2">.</span><span class="s0">push</span><span class="s2">(</span>
+      <span class="s0">context</span><span class="s2">,</span>
+      <span class="s0">MaterialPageRoute</span><span class="s2">(</span><span class="s0">builder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">) =&gt; </span><span class="s0">MachineDetailPage</span><span class="s2">(</span><span class="s0">machine</span><span class="s2">: </span><span class="s0">machine</span><span class="s2">)),</span>
+    <span class="s2">);</span>
+    <span class="s0">_fetchMachines</span><span class="s2">(); </span><span class="s3">// Refresh lại danh sách sau khi từ màn hình chi tiết trở về</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">Widget build</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">Scaffold</span><span class="s2">(</span>
+      <span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">.</span><span class="s0">shade200</span><span class="s2">,</span>
+      <span class="s0">appBar</span><span class="s2">: </span><span class="s0">AppBar</span><span class="s2">(</span>
+        <span class="s0">toolbarHeight</span><span class="s2">: </span><span class="s5">80</span><span class="s2">, </span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">,</span>
+        <span class="s0">title</span><span class="s2">: </span><span class="s0">InkWell</span><span class="s2">(</span>
+          <span class="s0">onTap</span><span class="s2">: () =&gt; </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">push</span><span class="s2">(</span><span class="s0">context</span><span class="s2">, </span><span class="s0">MaterialPageRoute</span><span class="s2">(</span><span class="s0">builder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">) =&gt; </span><span class="s0">ProfilePage</span><span class="s2">(</span><span class="s0">nurseName</span><span class="s2">: </span><span class="s0">widget</span><span class="s2">.</span><span class="s0">nurseName</span><span class="s2">, </span><span class="s0">empId</span><span class="s2">: </span><span class="s0">widget</span><span class="s2">.</span><span class="s0">empId</span><span class="s2">))),</span>
+          <span class="s0">child</span><span class="s2">: </span><span class="s0">Row</span><span class="s2">(</span>
+            <span class="s0">children</span><span class="s2">: [</span>
+              <span class="s4">const </span><span class="s0">CircleAvatar</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">, </span><span class="s0">child</span><span class="s2">: </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">person</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">)),</span>
+              <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">12</span><span class="s2">),</span>
+              <span class="s0">Column</span><span class="s2">(</span>
+                <span class="s0">crossAxisAlignment</span><span class="s2">: </span><span class="s0">CrossAxisAlignment</span><span class="s2">.</span><span class="s0">start</span><span class="s2">,</span>
+                <span class="s0">children</span><span class="s2">: [</span>
+                  <span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xin chào,'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">14</span><span class="s2">)),</span>
+                  <span class="s0">Text</span><span class="s2">(</span><span class="s0">widget</span><span class="s2">.</span><span class="s0">nurseName</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                <span class="s2">],</span>
+              <span class="s2">),</span>
+            <span class="s2">],</span>
+          <span class="s2">),</span>
+        <span class="s2">),</span>
+        <span class="s0">actions</span><span class="s2">: [</span>
+          <span class="s0">IconButton</span><span class="s2">(</span><span class="s0">icon</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">add_circle_outline</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">36</span><span class="s2">), </span><span class="s0">onPressed</span><span class="s2">: </span><span class="s0">_showAddMachineDialog</span><span class="s2">),</span>
+          <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">8</span><span class="s2">),</span>
+        <span class="s2">],</span>
+      <span class="s2">),</span>
+      <span class="s0">body</span><span class="s2">: </span><span class="s0">_isLoading</span>
+          <span class="s2">? </span><span class="s4">const </span><span class="s0">Center</span><span class="s2">(</span><span class="s0">child</span><span class="s2">: </span><span class="s0">CircularProgressIndicator</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">))</span>
+          <span class="s2">: </span><span class="s0">_machines</span><span class="s2">.</span><span class="s0">isEmpty</span>
+          <span class="s2">? </span><span class="s4">const </span><span class="s0">Center</span><span class="s2">(</span><span class="s0">child</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Chưa có máy nào.\nHãy nhấn nút + để thêm máy.'</span><span class="s2">, </span><span class="s0">textAlign</span><span class="s2">: </span><span class="s0">TextAlign</span><span class="s2">.</span><span class="s0">center</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">16</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">)))</span>
+          <span class="s2">: </span><span class="s0">ListView</span><span class="s2">.</span><span class="s0">builder</span><span class="s2">(</span>
+        <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">16</span><span class="s2">),</span>
+        <span class="s0">itemCount</span><span class="s2">: </span><span class="s0">_machines</span><span class="s2">.</span><span class="s0">length</span><span class="s2">,</span>
+        <span class="s0">itemBuilder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">, </span><span class="s0">index</span><span class="s2">) {</span>
+          <span class="s4">final </span><span class="s0">machine </span><span class="s2">= </span><span class="s0">_machines</span><span class="s2">[</span><span class="s0">index</span><span class="s2">];</span>
+          <span class="s4">return </span><span class="s0">Card</span><span class="s2">(</span>
+            <span class="s0">margin</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">only</span><span class="s2">(</span><span class="s0">bottom</span><span class="s2">: </span><span class="s5">16</span><span class="s2">),</span>
+            <span class="s0">elevation</span><span class="s2">: </span><span class="s5">3</span><span class="s2">,</span>
+            <span class="s0">shape</span><span class="s2">: </span><span class="s0">RoundedRectangleBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">16</span><span class="s2">)),</span>
+            <span class="s0">child</span><span class="s2">: </span><span class="s0">InkWell</span><span class="s2">(</span>
+              <span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">16</span><span class="s2">),</span>
+              <span class="s0">onTap</span><span class="s2">: </span><span class="s0">machine</span><span class="s2">.</span><span class="s0">isOnline </span><span class="s2">? () =&gt; </span><span class="s0">_navigateToMachineDetail</span><span class="s2">(</span><span class="s0">machine</span><span class="s2">) : </span><span class="s4">null</span><span class="s2">,</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+                <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">20.0</span><span class="s2">),</span>
+                <span class="s0">child</span><span class="s2">: </span><span class="s0">Row</span><span class="s2">(</span>
+                  <span class="s0">mainAxisAlignment</span><span class="s2">: </span><span class="s0">MainAxisAlignment</span><span class="s2">.</span><span class="s0">spaceBetween</span><span class="s2">,</span>
+                  <span class="s0">crossAxisAlignment</span><span class="s2">: </span><span class="s0">CrossAxisAlignment</span><span class="s2">.</span><span class="s0">start</span><span class="s2">,</span>
+                  <span class="s0">children</span><span class="s2">: [</span>
+                    <span class="s0">Expanded</span><span class="s2">(</span>
+                      <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+                        <span class="s0">crossAxisAlignment</span><span class="s2">: </span><span class="s0">CrossAxisAlignment</span><span class="s2">.</span><span class="s0">start</span><span class="s2">,</span>
+                        <span class="s0">children</span><span class="s2">: [</span>
+                          <span class="s0">Row</span><span class="s2">(</span>
+                            <span class="s0">children</span><span class="s2">: [</span>
+                              <span class="s0">Text</span><span class="s2">(</span><span class="s1">'ID: </span><span class="s2">${</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">id</span><span class="s2">}</span><span class="s1">'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">26</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade800</span><span class="s2">)),</span>
+                              <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">12</span><span class="s2">),</span>
+                              <span class="s4">if </span><span class="s2">(</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">patientRecordId </span><span class="s2">!= </span><span class="s4">null </span><span class="s2">&amp;&amp; </span><span class="s0">machine</span><span class="s2">.</span><span class="s0">patientRecordId</span><span class="s2">!.</span><span class="s0">isNotEmpty</span><span class="s2">)</span>
+                                <span class="s0">Container</span><span class="s2">(</span>
+                                  <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">symmetric</span><span class="s2">(</span><span class="s0">horizontal</span><span class="s2">: </span><span class="s5">8</span><span class="s2">, </span><span class="s0">vertical</span><span class="s2">: </span><span class="s5">4</span><span class="s2">),</span>
+                                  <span class="s0">decoration</span><span class="s2">: </span><span class="s0">BoxDecoration</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">blue</span><span class="s2">.</span><span class="s0">shade100</span><span class="s2">, </span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">8</span><span class="s2">)),</span>
+                                  <span class="s0">child</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Đang truyền'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">blue</span><span class="s2">.</span><span class="s0">shade800</span><span class="s2">, </span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">12</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                                <span class="s2">),</span>
+                            <span class="s2">],</span>
+                          <span class="s2">),</span>
+                          <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">20</span><span class="s2">),</span>
+                          <span class="s0">Row</span><span class="s2">(</span>
+                            <span class="s0">children</span><span class="s2">: [</span>
+                              <span class="s0">Container</span><span class="s2">(</span>
+                                <span class="s0">width</span><span class="s2">: </span><span class="s5">14</span><span class="s2">, </span><span class="s0">height</span><span class="s2">: </span><span class="s5">14</span><span class="s2">,</span>
+                                <span class="s0">decoration</span><span class="s2">: </span><span class="s0">BoxDecoration</span><span class="s2">(</span>
+                                    <span class="s0">color</span><span class="s2">: </span><span class="s0">machine</span><span class="s2">.</span><span class="s0">isOnline </span><span class="s2">? </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">green </span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">,</span>
+                                    <span class="s0">shape</span><span class="s2">: </span><span class="s0">BoxShape</span><span class="s2">.</span><span class="s0">circle</span><span class="s2">,</span>
+                                    <span class="s0">boxShadow</span><span class="s2">: [</span><span class="s0">BoxShadow</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: (</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">isOnline </span><span class="s2">? </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">green </span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">).</span><span class="s0">withOpacity</span><span class="s2">(</span><span class="s5">0.4</span><span class="s2">), </span><span class="s0">blurRadius</span><span class="s2">: </span><span class="s5">4</span><span class="s2">, </span><span class="s0">spreadRadius</span><span class="s2">: </span><span class="s5">1</span><span class="s2">)]</span>
+                                <span class="s2">),</span>
+                              <span class="s2">),</span>
+                              <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">8</span><span class="s2">),</span>
+                              <span class="s0">Text</span><span class="s2">(</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">isOnline </span><span class="s2">? </span><span class="s1">'Đang hoạt động' </span><span class="s2">: </span><span class="s1">'Mất kết nối'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">16</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">w600</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">machine</span><span class="s2">.</span><span class="s0">isOnline </span><span class="s2">? </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">green</span><span class="s2">.</span><span class="s0">shade700 </span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">.</span><span class="s0">shade700</span><span class="s2">)),</span>
+                            <span class="s2">],</span>
+                          <span class="s2">),</span>
+                        <span class="s2">],</span>
+                      <span class="s2">),</span>
+                    <span class="s2">),</span>
+                    <span class="s0">Column</span><span class="s2">(</span>
+                      <span class="s0">crossAxisAlignment</span><span class="s2">: </span><span class="s0">CrossAxisAlignment</span><span class="s2">.</span><span class="s0">end</span><span class="s2">,</span>
+                      <span class="s0">children</span><span class="s2">: [</span>
+                        <span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">32</span><span class="s2">, </span><span class="s0">height</span><span class="s2">: </span><span class="s5">32</span><span class="s2">, </span><span class="s0">child</span><span class="s2">: </span><span class="s0">IconButton</span><span class="s2">(</span><span class="s0">padding</span><span class="s2">: </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">zero</span><span class="s2">, </span><span class="s0">icon</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">close</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">28</span><span class="s2">), </span><span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">_showDeleteConfirmation</span><span class="s2">(</span><span class="s0">machine</span><span class="s2">))),</span>
+                        <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">20</span><span class="s2">),</span>
+                        <span class="s0">Row</span><span class="s2">(</span>
+                          <span class="s0">mainAxisSize</span><span class="s2">: </span><span class="s0">MainAxisSize</span><span class="s2">.</span><span class="s0">min</span><span class="s2">,</span>
+                          <span class="s0">children</span><span class="s2">: [</span>
+                            <span class="s0">Icon</span><span class="s2">(</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">battery </span><span class="s2">&gt; </span><span class="s5">20 </span><span class="s2">? </span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">battery_charging_full </span><span class="s2">: </span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">battery_alert</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">machine</span><span class="s2">.</span><span class="s0">battery </span><span class="s2">&gt; </span><span class="s5">20 </span><span class="s2">? </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal </span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">22</span><span class="s2">),</span>
+                            <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">4</span><span class="s2">),</span>
+                            <span class="s0">Text</span><span class="s2">(</span><span class="s1">'</span><span class="s2">${</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">battery</span><span class="s2">}</span><span class="s1">%'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">black87</span><span class="s2">)),</span>
+                          <span class="s2">],</span>
+                        <span class="s2">),</span>
+                      <span class="s2">],</span>
+                    <span class="s2">),</span>
+                  <span class="s2">],</span>
+                <span class="s2">),</span>
+              <span class="s2">),</span>
+            <span class="s2">),</span>
+          <span class="s2">);</span>
+        <span class="s2">},</span>
+      <span class="s2">),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+<span class="s2">}</span>
+
+<span class="s3">// ==========================================</span>
+<span class="s3">// PAGE 3: THÔNG TIN CÁ NHÂN &amp; ĐĂNG XUẤT</span>
+<span class="s3">// ==========================================</span>
+<span class="s4">class </span><span class="s0">ProfilePage </span><span class="s4">extends </span><span class="s0">StatelessWidget </span><span class="s2">{</span>
+  <span class="s4">final </span><span class="s0">String nurseName</span><span class="s2">;</span>
+  <span class="s4">final </span><span class="s0">String empId</span><span class="s2">;</span>
+  <span class="s4">const </span><span class="s0">ProfilePage</span><span class="s2">({</span><span class="s4">super</span><span class="s2">.</span><span class="s0">key</span><span class="s2">, </span><span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">nurseName</span><span class="s2">, </span><span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">empId</span><span class="s2">});</span>
+
+  <span class="s4">void </span><span class="s0">_showLogoutPopup</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s0">showDialog</span><span class="s2">(</span>
+      <span class="s0">context</span><span class="s2">: </span><span class="s0">context</span><span class="s2">,</span>
+      <span class="s0">builder</span><span class="s2">: (</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+        <span class="s4">return </span><span class="s0">AlertDialog</span><span class="s2">(</span>
+          <span class="s0">title</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Đăng xuất'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+          <span class="s0">content</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Bạn có chắc chắn muốn đăng xuất?\nMọi máy đang quản lý sẽ bị xóa khỏi phiên làm việc.'</span><span class="s2">),</span>
+          <span class="s0">actions</span><span class="s2">: [</span>
+            <span class="s0">TextButton</span><span class="s2">(</span><span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">context</span><span class="s2">), </span><span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hủy bỏ'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">))),</span>
+            <span class="s0">ElevatedButton</span><span class="s2">(</span>
+              <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">),</span>
+              <span class="s0">onPressed</span><span class="s2">: () {</span>
+                <span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pushAndRemoveUntil</span><span class="s2">(</span><span class="s0">context</span><span class="s2">, </span><span class="s0">MaterialPageRoute</span><span class="s2">(</span><span class="s0">builder</span><span class="s2">: (</span><span class="s0">context</span><span class="s2">) =&gt; </span><span class="s4">const </span><span class="s0">LoginPage</span><span class="s2">()), (</span><span class="s0">route</span><span class="s2">) =&gt; </span><span class="s4">false</span><span class="s2">);</span>
+              <span class="s2">},</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xác nhận'</span><span class="s2">),</span>
+            <span class="s2">),</span>
+          <span class="s2">],</span>
+        <span class="s2">);</span>
+      <span class="s2">},</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">Widget build</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">Scaffold</span><span class="s2">(</span>
+      <span class="s0">appBar</span><span class="s2">: </span><span class="s0">AppBar</span><span class="s2">(</span><span class="s0">title</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hồ sơ nhân viên'</span><span class="s2">), </span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">),</span>
+      <span class="s0">body</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+        <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">24.0</span><span class="s2">),</span>
+        <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+          <span class="s0">children</span><span class="s2">: [</span>
+            <span class="s4">const </span><span class="s0">CircleAvatar</span><span class="s2">(</span><span class="s0">radius</span><span class="s2">: </span><span class="s5">50</span><span class="s2">, </span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">child</span><span class="s2">: </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">person</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">50</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">)),</span>
+            <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">24</span><span class="s2">),</span>
+            <span class="s0">ListTile</span><span class="s2">(</span><span class="s0">leading</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">badge</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">), </span><span class="s0">title</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Mã số nhân viên'</span><span class="s2">), </span><span class="s0">subtitle</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s0">empId</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">black</span><span class="s2">))),</span>
+            <span class="s4">const </span><span class="s0">Divider</span><span class="s2">(),</span>
+            <span class="s0">ListTile</span><span class="s2">(</span><span class="s0">leading</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">account_circle</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">), </span><span class="s0">title</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Họ và tên'</span><span class="s2">), </span><span class="s0">subtitle</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s0">nurseName</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">black</span><span class="s2">))),</span>
+            <span class="s4">const </span><span class="s0">Divider</span><span class="s2">(),</span>
+            <span class="s4">const </span><span class="s0">ListTile</span><span class="s2">(</span><span class="s0">leading</span><span class="s2">: </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">work</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">), </span><span class="s0">title</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Chức vụ'</span><span class="s2">), </span><span class="s0">subtitle</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Điều dưỡng viên'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">black</span><span class="s2">))),</span>
+            <span class="s4">const </span><span class="s0">Spacer</span><span class="s2">(),</span>
+            <span class="s0">SizedBox</span><span class="s2">(</span>
+              <span class="s0">width</span><span class="s2">: </span><span class="s0">double</span><span class="s2">.</span><span class="s0">infinity</span><span class="s2">, </span><span class="s0">height</span><span class="s2">: </span><span class="s5">50</span><span class="s2">,</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">icon</span><span class="s2">(</span>
+                <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">.</span><span class="s0">shade600</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">),</span>
+                <span class="s0">icon</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">logout</span><span class="s2">), </span><span class="s0">label</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Đăng xuất'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                <span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">_showLogoutPopup</span><span class="s2">(</span><span class="s0">context</span><span class="s2">),</span>
+              <span class="s2">),</span>
+            <span class="s2">),</span>
+          <span class="s2">],</span>
+        <span class="s2">),</span>
+      <span class="s2">),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+<span class="s2">}</span>
+
+<span class="s3">// ==========================================</span>
+<span class="s3">// PAGE 4: CHI TIẾT MÁY / BỆNH NHÂN</span>
+<span class="s3">// ==========================================</span>
+<span class="s4">class </span><span class="s0">MachineDetailPage </span><span class="s4">extends </span><span class="s0">StatefulWidget </span><span class="s2">{</span>
+  <span class="s4">final </span><span class="s0">MachineData machine</span><span class="s2">;</span>
+  <span class="s4">const </span><span class="s0">MachineDetailPage</span><span class="s2">({</span><span class="s4">super</span><span class="s2">.</span><span class="s0">key</span><span class="s2">, </span><span class="s0">required </span><span class="s4">this</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">});</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">State</span><span class="s2">&lt;</span><span class="s0">MachineDetailPage</span><span class="s2">&gt; </span><span class="s0">createState</span><span class="s2">() =&gt; </span><span class="s0">_MachineDetailPageState</span><span class="s2">();</span>
+<span class="s2">}</span>
+
+<span class="s4">class </span><span class="s0">_MachineDetailPageState </span><span class="s4">extends </span><span class="s0">State</span><span class="s2">&lt;</span><span class="s0">MachineDetailPage</span><span class="s2">&gt; {</span>
+  <span class="s4">final </span><span class="s0">TextEditingController _patientIdController </span><span class="s2">= </span><span class="s0">TextEditingController</span><span class="s2">();</span>
+
+  <span class="s3">// Gọi API cập nhật mã bệnh nhân cho thiết bị này</span>
+  <span class="s0">Future</span><span class="s2">&lt;</span><span class="s4">void</span><span class="s2">&gt; </span><span class="s0">_updatePatientRecord</span><span class="s2">(</span><span class="s0">String</span><span class="s2">? </span><span class="s0">patientId</span><span class="s2">) </span><span class="s0">async </span><span class="s2">{</span>
+    <span class="s4">try </span><span class="s2">{</span>
+      <span class="s0">await http</span><span class="s2">.</span><span class="s0">post</span><span class="s2">(</span>
+        <span class="s0">Uri</span><span class="s2">.</span><span class="s0">parse</span><span class="s2">(</span><span class="s1">'</span><span class="s2">$</span><span class="s0">apiUrl</span><span class="s1">/update_patient.php'</span><span class="s2">),</span>
+        <span class="s0">headers</span><span class="s2">: {</span><span class="s1">&quot;Content-Type&quot;</span><span class="s2">: </span><span class="s1">&quot;application/json&quot;</span><span class="s2">},</span>
+        <span class="s0">body</span><span class="s2">: </span><span class="s0">json</span><span class="s2">.</span><span class="s0">encode</span><span class="s2">({</span>
+          <span class="s1">'id'</span><span class="s2">: </span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">id</span><span class="s2">,</span>
+          <span class="s1">'patientRecordId'</span><span class="s2">: </span><span class="s0">patientId</span><span class="s2">,</span>
+        <span class="s2">}),</span>
+      <span class="s2">);</span>
+      <span class="s0">setState</span><span class="s2">(() {</span>
+        <span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">patientRecordId </span><span class="s2">= </span><span class="s0">patientId</span><span class="s2">;</span>
+      <span class="s2">});</span>
+    <span class="s2">} </span><span class="s4">catch </span><span class="s2">(</span><span class="s0">e</span><span class="s2">) {</span>
+      <span class="s0">debugPrint</span><span class="s2">(</span><span class="s1">&quot;Lỗi API cập nhật mã BN: </span><span class="s2">$</span><span class="s0">e</span><span class="s1">&quot;</span><span class="s2">);</span>
+    <span class="s2">}</span>
+  <span class="s2">}</span>
+
+  <span class="s4">void </span><span class="s0">_showActionPopup</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">, </span><span class="s0">String title</span><span class="s2">, </span><span class="s0">String actionType</span><span class="s2">) {</span>
+    <span class="s0">showDialog</span><span class="s2">(</span>
+      <span class="s0">context</span><span class="s2">: </span><span class="s0">context</span><span class="s2">,</span>
+      <span class="s0">builder</span><span class="s2">: (</span><span class="s0">BuildContext dialogContext</span><span class="s2">) {</span>
+        <span class="s4">return </span><span class="s0">AlertDialog</span><span class="s2">(</span>
+          <span class="s0">title</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s0">title</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+          <span class="s0">content</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span>
+              <span class="s0">actionType </span><span class="s2">== </span><span class="s1">'delete'</span>
+                  <span class="s2">? </span><span class="s1">'Xác nhận xóa mã hồ sơ bệnh nhân khỏi máy này?'</span>
+                  <span class="s2">: </span><span class="s1">'Xác nhận đã hoàn thành truyền dịch? Hồ sơ bệnh nhân sẽ được reset để chuẩn bị cho bệnh nhân mới.'</span>
+          <span class="s2">),</span>
+          <span class="s0">actions</span><span class="s2">: [</span>
+            <span class="s0">TextButton</span><span class="s2">(</span>
+              <span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">dialogContext</span><span class="s2">),</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hủy bỏ'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">)),</span>
+            <span class="s2">),</span>
+            <span class="s0">ElevatedButton</span><span class="s2">(</span>
+              <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">actionType </span><span class="s2">== </span><span class="s1">'delete' </span><span class="s2">? </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red </span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">),</span>
+              <span class="s0">onPressed</span><span class="s2">: () </span><span class="s0">async </span><span class="s2">{</span>
+                <span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">dialogContext</span><span class="s2">);</span>
+
+                <span class="s4">if </span><span class="s2">(</span><span class="s0">actionType </span><span class="s2">== </span><span class="s1">'complete' </span><span class="s2">|| </span><span class="s0">actionType </span><span class="s2">== </span><span class="s1">'delete'</span><span class="s2">) {</span>
+                  <span class="s3">// Gửi giá trị rỗng hoặc null lên API để xóa hồ sơ khỏi máy</span>
+                  <span class="s0">await _updatePatientRecord</span><span class="s2">(</span><span class="s4">null</span><span class="s2">);</span>
+                <span class="s2">}</span>
+
+                <span class="s4">if</span><span class="s2">(</span><span class="s0">mounted</span><span class="s2">) </span><span class="s0">Navigator</span><span class="s2">.</span><span class="s0">pop</span><span class="s2">(</span><span class="s0">context</span><span class="s2">, </span><span class="s1">'complete'</span><span class="s2">);</span>
+              <span class="s2">},</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Đồng ý'</span><span class="s2">),</span>
+            <span class="s2">),</span>
+          <span class="s2">],</span>
+        <span class="s2">);</span>
+      <span class="s2">},</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s0">Widget _buildInputPatientRecord</span><span class="s2">() {</span>
+    <span class="s4">return </span><span class="s0">Center</span><span class="s2">(</span>
+      <span class="s0">child</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+        <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">24.0</span><span class="s2">),</span>
+        <span class="s0">child</span><span class="s2">: </span><span class="s0">Card</span><span class="s2">(</span>
+          <span class="s0">elevation</span><span class="s2">: </span><span class="s5">4</span><span class="s2">,</span>
+          <span class="s0">shape</span><span class="s2">: </span><span class="s0">RoundedRectangleBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">16</span><span class="s2">)),</span>
+          <span class="s0">child</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+            <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">32.0</span><span class="s2">),</span>
+            <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+              <span class="s0">mainAxisSize</span><span class="s2">: </span><span class="s0">MainAxisSize</span><span class="s2">.</span><span class="s0">min</span><span class="s2">,</span>
+              <span class="s0">children</span><span class="s2">: [</span>
+                <span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">assignment_ind</span><span class="s2">, </span><span class="s0">size</span><span class="s2">: </span><span class="s5">80</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">.</span><span class="s0">shade300</span><span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">24</span><span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Nhập hồ sơ bệnh án'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">24</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">8</span><span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Máy đang trống, vui lòng gán mã bệnh nhân để bắt đầu theo dõi.'</span><span class="s2">, </span><span class="s0">textAlign</span><span class="s2">: </span><span class="s0">TextAlign</span><span class="s2">.</span><span class="s0">center</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">, </span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">16</span><span class="s2">)),</span>
+                <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">32</span><span class="s2">),</span>
+                <span class="s0">TextField</span><span class="s2">(</span>
+                  <span class="s0">controller</span><span class="s2">: </span><span class="s0">_patientIdController</span><span class="s2">,</span>
+                  <span class="s0">decoration</span><span class="s2">: </span><span class="s0">InputDecoration</span><span class="s2">(</span>
+                    <span class="s0">labelText</span><span class="s2">: </span><span class="s1">'Mã hồ sơ (VD: HS001)'</span><span class="s2">,</span>
+                    <span class="s0">border</span><span class="s2">: </span><span class="s0">OutlineInputBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">12</span><span class="s2">)),</span>
+                    <span class="s0">prefixIcon</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">qr_code</span><span class="s2">),</span>
+                  <span class="s2">),</span>
+                <span class="s2">),</span>
+                <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">24</span><span class="s2">),</span>
+                <span class="s0">SizedBox</span><span class="s2">(</span>
+                  <span class="s0">width</span><span class="s2">: </span><span class="s0">double</span><span class="s2">.</span><span class="s0">infinity</span><span class="s2">, </span><span class="s0">height</span><span class="s2">: </span><span class="s5">50</span><span class="s2">,</span>
+                  <span class="s0">child</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">(</span>
+                    <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">, </span><span class="s0">shape</span><span class="s2">: </span><span class="s0">RoundedRectangleBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">12</span><span class="s2">))),</span>
+                    <span class="s0">onPressed</span><span class="s2">: () </span><span class="s0">async </span><span class="s2">{</span>
+                      <span class="s4">if </span><span class="s2">(</span><span class="s0">_patientIdController</span><span class="s2">.</span><span class="s0">text</span><span class="s2">.</span><span class="s0">trim</span><span class="s2">().</span><span class="s0">isNotEmpty</span><span class="s2">) {</span>
+                        <span class="s0">String pId </span><span class="s2">= </span><span class="s0">_patientIdController</span><span class="s2">.</span><span class="s0">text</span><span class="s2">.</span><span class="s0">trim</span><span class="s2">().</span><span class="s0">toUpperCase</span><span class="s2">();</span>
+                        <span class="s0">await _updatePatientRecord</span><span class="s2">(</span><span class="s0">pId</span><span class="s2">);</span>
+                      <span class="s2">}</span>
+                    <span class="s2">},</span>
+                    <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xác nhận &amp; Bắt đầu'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                  <span class="s2">),</span>
+                <span class="s2">),</span>
+              <span class="s2">],</span>
+            <span class="s2">),</span>
+          <span class="s2">),</span>
+        <span class="s2">),</span>
+      <span class="s2">),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s0">Widget _buildPatientDetails</span><span class="s2">() {</span>
+    <span class="s4">return </span><span class="s0">Padding</span><span class="s2">(</span>
+      <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">16.0</span><span class="s2">),</span>
+      <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+        <span class="s0">children</span><span class="s2">: [</span>
+          <span class="s0">Card</span><span class="s2">(</span>
+            <span class="s0">elevation</span><span class="s2">: </span><span class="s5">3</span><span class="s2">,</span>
+            <span class="s0">shape</span><span class="s2">: </span><span class="s0">RoundedRectangleBorder</span><span class="s2">(</span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">16</span><span class="s2">)),</span>
+            <span class="s0">child</span><span class="s2">: </span><span class="s0">Padding</span><span class="s2">(</span>
+              <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">20.0</span><span class="s2">),</span>
+              <span class="s0">child</span><span class="s2">: </span><span class="s0">Column</span><span class="s2">(</span>
+                <span class="s0">children</span><span class="s2">: [</span>
+                  <span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Bệnh nhân: Nguyễn Văn B'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">22</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                  <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">8</span><span class="s2">),</span>
+                  <span class="s0">Text</span><span class="s2">(</span><span class="s1">'Mã hồ sơ: </span><span class="s2">${</span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">patientRecordId</span><span class="s2">}</span><span class="s1">'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                  <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">4</span><span class="s2">),</span>
+                  <span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Phòng: 104 - Giường: 02'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">)),</span>
+                  <span class="s4">const </span><span class="s0">Divider</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">40</span><span class="s2">, </span><span class="s0">thickness</span><span class="s2">: </span><span class="s5">1</span><span class="s2">),</span>
+                  <span class="s0">_buildInfoRow</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">water_drop</span><span class="s2">, </span><span class="s1">'Lượng dịch còn lại'</span><span class="s2">, </span><span class="s1">'</span><span class="s2">${</span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">remainingVolume </span><span class="s2">?? </span><span class="s5">250</span><span class="s2">} </span><span class="s1">ml'</span><span class="s2">, </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">blue</span><span class="s2">),</span>
+                  <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">16</span><span class="s2">),</span>
+                  <span class="s0">_buildInfoRow</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">speed</span><span class="s2">, </span><span class="s1">'Tốc độ truyền'</span><span class="s2">, </span><span class="s1">'</span><span class="s2">${</span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">flowRate </span><span class="s2">?? </span><span class="s5">50</span><span class="s2">} </span><span class="s1">ml/h'</span><span class="s2">, </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">orange</span><span class="s2">),</span>
+                  <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">height</span><span class="s2">: </span><span class="s5">16</span><span class="s2">),</span>
+                  <span class="s0">_buildInfoRow</span><span class="s2">(</span><span class="s0">Icons</span><span class="s2">.</span><span class="s0">timer</span><span class="s2">, </span><span class="s1">'Thời gian ước tính'</span><span class="s2">, </span><span class="s1">'05:00:00'</span><span class="s2">, </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">purple</span><span class="s2">),</span>
+                <span class="s2">],</span>
+              <span class="s2">),</span>
+            <span class="s2">),</span>
+          <span class="s2">),</span>
+          <span class="s4">const </span><span class="s0">Spacer</span><span class="s2">(),</span>
+          <span class="s0">Row</span><span class="s2">(</span>
+            <span class="s0">children</span><span class="s2">: [</span>
+              <span class="s0">Expanded</span><span class="s2">(</span>
+                <span class="s0">child</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">(</span>
+                  <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">.</span><span class="s0">shade100</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">red</span><span class="s2">.</span><span class="s0">shade800</span><span class="s2">, </span><span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">symmetric</span><span class="s2">(</span><span class="s0">vertical</span><span class="s2">: </span><span class="s5">16</span><span class="s2">)),</span>
+                  <span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">_showActionPopup</span><span class="s2">(</span><span class="s0">context</span><span class="s2">, </span><span class="s1">'Xóa máy'</span><span class="s2">, </span><span class="s1">'delete'</span><span class="s2">),</span>
+                  <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Xóa'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                <span class="s2">),</span>
+              <span class="s2">),</span>
+              <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">16</span><span class="s2">),</span>
+              <span class="s0">Expanded</span><span class="s2">(</span>
+                <span class="s0">child</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">(</span>
+                  <span class="s0">style</span><span class="s2">: </span><span class="s0">ElevatedButton</span><span class="s2">.</span><span class="s0">styleFrom</span><span class="s2">(</span><span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">, </span><span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">, </span><span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">symmetric</span><span class="s2">(</span><span class="s0">vertical</span><span class="s2">: </span><span class="s5">16</span><span class="s2">)),</span>
+                  <span class="s0">onPressed</span><span class="s2">: () =&gt; </span><span class="s0">_showActionPopup</span><span class="s2">(</span><span class="s0">context</span><span class="s2">, </span><span class="s1">'Hoàn thành'</span><span class="s2">, </span><span class="s1">'complete'</span><span class="s2">),</span>
+                  <span class="s0">child</span><span class="s2">: </span><span class="s4">const </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Hoàn thành'</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+                <span class="s2">),</span>
+              <span class="s2">),</span>
+            <span class="s2">],</span>
+          <span class="s2">)</span>
+        <span class="s2">],</span>
+      <span class="s2">),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s0">Widget _buildInfoRow</span><span class="s2">(</span><span class="s0">IconData icon</span><span class="s2">, </span><span class="s0">String label</span><span class="s2">, </span><span class="s0">String value</span><span class="s2">, </span><span class="s0">Color color</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">Row</span><span class="s2">(</span>
+      <span class="s0">children</span><span class="s2">: [</span>
+        <span class="s0">Container</span><span class="s2">(</span>
+          <span class="s0">padding</span><span class="s2">: </span><span class="s4">const </span><span class="s0">EdgeInsets</span><span class="s2">.</span><span class="s0">all</span><span class="s2">(</span><span class="s5">8</span><span class="s2">),</span>
+          <span class="s0">decoration</span><span class="s2">: </span><span class="s0">BoxDecoration</span><span class="s2">(</span><span class="s0">color</span><span class="s2">: </span><span class="s0">color</span><span class="s2">.</span><span class="s0">withOpacity</span><span class="s2">(</span><span class="s5">0.1</span><span class="s2">), </span><span class="s0">borderRadius</span><span class="s2">: </span><span class="s0">BorderRadius</span><span class="s2">.</span><span class="s0">circular</span><span class="s2">(</span><span class="s5">8</span><span class="s2">)),</span>
+          <span class="s0">child</span><span class="s2">: </span><span class="s0">Icon</span><span class="s2">(</span><span class="s0">icon</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">color</span><span class="s2">),</span>
+        <span class="s2">),</span>
+        <span class="s4">const </span><span class="s0">SizedBox</span><span class="s2">(</span><span class="s0">width</span><span class="s2">: </span><span class="s5">16</span><span class="s2">),</span>
+        <span class="s0">Text</span><span class="s2">(</span><span class="s0">label</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">16</span><span class="s2">, </span><span class="s0">color</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">black54</span><span class="s2">)),</span>
+        <span class="s4">const </span><span class="s0">Spacer</span><span class="s2">(),</span>
+        <span class="s0">Text</span><span class="s2">(</span><span class="s0">value</span><span class="s2">, </span><span class="s0">style</span><span class="s2">: </span><span class="s4">const </span><span class="s0">TextStyle</span><span class="s2">(</span><span class="s0">fontSize</span><span class="s2">: </span><span class="s5">18</span><span class="s2">, </span><span class="s0">fontWeight</span><span class="s2">: </span><span class="s0">FontWeight</span><span class="s2">.</span><span class="s0">bold</span><span class="s2">)),</span>
+      <span class="s2">],</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+
+  <span class="s0">@override</span>
+  <span class="s0">Widget build</span><span class="s2">(</span><span class="s0">BuildContext context</span><span class="s2">) {</span>
+    <span class="s4">return </span><span class="s0">Scaffold</span><span class="s2">(</span>
+      <span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">grey</span><span class="s2">.</span><span class="s0">shade100</span><span class="s2">,</span>
+      <span class="s0">appBar</span><span class="s2">: </span><span class="s0">AppBar</span><span class="s2">(</span>
+        <span class="s0">title</span><span class="s2">: </span><span class="s0">Text</span><span class="s2">(</span><span class="s1">'Chi tiết máy: </span><span class="s2">${</span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">id</span><span class="s2">}</span><span class="s1">'</span><span class="s2">),</span>
+        <span class="s0">backgroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">teal</span><span class="s2">,</span>
+        <span class="s0">foregroundColor</span><span class="s2">: </span><span class="s0">Colors</span><span class="s2">.</span><span class="s0">white</span><span class="s2">,</span>
+      <span class="s2">),</span>
+      <span class="s0">body</span><span class="s2">: </span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">patientRecordId </span><span class="s2">== </span><span class="s4">null </span><span class="s2">|| </span><span class="s0">widget</span><span class="s2">.</span><span class="s0">machine</span><span class="s2">.</span><span class="s0">patientRecordId</span><span class="s2">!.</span><span class="s0">isEmpty</span>
+          <span class="s2">? </span><span class="s0">_buildInputPatientRecord</span><span class="s2">()</span>
+          <span class="s2">: </span><span class="s0">_buildPatientDetails</span><span class="s2">(),</span>
+    <span class="s2">);</span>
+  <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>
